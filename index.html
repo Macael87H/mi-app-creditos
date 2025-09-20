@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador de Créditos - Sistema Francés</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --info: #4895ef;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gradient: linear-gradient(135deg, #4361ee, #3a0ca3);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+        }
+        
+        .navbar {
+            background: var(--gradient);
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e1e5eb;
+        }
+        
+        .table th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .badge-success {
+            background-color: var(--success);
+        }
+        
+        .badge-warning {
+            background-color: var(--warning);
+        }
+        
+        .badge-danger {
+            background-color: var(--danger);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 350px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .tab-content {
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 8px 8px 0 0;
+            padding: 12px 25px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .dashboard-card {
+            text-align: center;
+            padding: 25px 15px;
+        }
+        
+        .dashboard-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+        
+        .client-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 2px;
+        }
+        
+        .client-row {
+            transition: background-color 0.2s;
+        }
+        
+        .client-row:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .client-detail-card {
+            display: none;
+        }
+        
+        .credit-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .credit-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .status-badge {
+            font-size: 0.8rem;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1060;
+        }
+        
+        .cuota-vencida {
+            background-color: #fff5f5;
+        }
+        
+        .pago-form {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            z-index: 1070;
+            display: none;
+        }
+        
+        .install-banner button {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <p>¿Instalar esta aplicación en tu dispositivo?</p>
+        <button id="installButton">Instalar</button>
+        <button id="cancelInstall" style="background: transparent; border: 1px solid white; margin-left: 10px;">Cancelar</button>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-coins me-2"></i>
+                <strong>CotizadorCréditos</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i> Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> Clientes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-file-invoice-dollar me-1"></i> Créditos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-chart-line me-1"></i> Reportes</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <div class="dropdown">
+                        <a href="#" class="text-white dropdown-toggle text-decoration-none" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Configuración</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i> Cerrar sesión</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-calculator me-2 text-primary"></i> Cotizador de Créditos</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="creditTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">Personal</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="automotriz-tab" data-bs-toggle="tab" data-bs-target="#automotriz" type="button" role="tab">Automotriz</button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="creditTabContent">
+                            <div class="tab-pane fade show active" id="personal" role="tabpanel">
+                                <form id="creditForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="monto" class="form-label">Monto del crédito</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <select id="moneda" class="form-select border-0 bg-light">
+                                                        <option value="ARS">$</option>
+                                                        <option value="USD">US$</option>
+                                                        <option value="EUR">€</option>
+                                                    </select>
+                                                </span>
+                                                <input type="number" class="form-control" id="monto" placeholder="Ingrese el monto" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="plazo" class="form-label">Plazo de pago</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="plazo" placeholder="Plazo" required>
+                                                <span class="input-group-text">meses</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="tasa" class="form-label">Tasa de interés anual</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="tasa" value="25" step="0.1" required>
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="frecuencia" class="form-label">Frecuencia de pago</label>
+                                            <select class="form-select" id="frecuencia" required>
+                                                <option value="mensual">Mensual</option>
+                                                <option value="quincenal">Quincenal</option>
+                                                <option value="semanal">Semanal</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="cliente" class="form-label">Seleccionar cliente</label>
+                                            <select class="form-select" id="cliente">
+                                                <option value="">Nuevo cliente</option>
+                                                <!-- Clientes se cargarán dinámicamente -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button type="button" class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#nuevoClienteModal">
+                                            <i class="fas fa-user-plus me-1"></i> Nuevo cliente
+                                        </button>
+                                        <button type="button" class="btn btn-primary" id="calcularBtn">
+                                            <i class="fas fa-calculator me-1"></i> Calcular cuota
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="tab-pane fade" id="automotriz" role="tabpanel">
+                                <form id="creditFormAuto">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="montoAuto" class="form-label">Monto del crédito</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <select id="monedaAuto" class="form-select border-0 bg-light">
+                                                        <option value="ARS">$</option>
+                                                        <option value="USD">US$</option>
+                                                        <option value="EUR">€</option>
+                                                    </select>
+                                                </span>
+                                                <input type="number" class="form-control" id="montoAuto" placeholder="Ingrese el monto" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="plazoAuto" class="form-label">Plazo de pago</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="plazoAuto" placeholder="Plazo" required>
+                                                <span class="input-group-text">meses</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="tasaAuto" class="form-label">Tasa de interés anual</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="tasaAuto" value="18" step="0.1" required>
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="frecuenciaAuto" class="form-label">Frecuencia de pago</label>
+                                            <select class="form-select" id="frecuenciaAuto" required>
+                                                <option value="mensual">Mensual</option>
+                                                <option value="quincenal">Quincenal</option>
+                                                <option value="semanal">Semanal</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="vehiculo" class="form-label">Información del vehículo</label>
+                                            <input type="text" class="form-control" id="vehiculo" placeholder="Marca, modelo y año">
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="clienteAuto" class="form-label">Seleccionar cliente</label>
+                                            <select class="form-select" id="clienteAuto">
+                                                <option value="">Nuevo cliente</option>
+                                                <!-- Clientes se cargarán dinámicamente -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button type="button" class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#nuevoClienteModal">
+                                            <i class="fas fa-user-plus me-1"></i> Nuevo cliente
+                                        </button>
+                                        <button type="button" class="btn btn-primary" id="calcularAutoBtn">
+                                            <i class="fas fa-calculator me-1"></i> Calcular cuota
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-list me-2 text-primary"></i> Resultados de la cotización</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-4 text-center">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <p class="text-muted mb-1">Cuota mensual</p>
+                                    <h3 id="cuotaMensual">-</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-percentage"></i>
+                                    <p class="text-muted mb-1">Interés total</p>
+                                    <h3 id="interesTotal">-</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="dashboard-card">
+                                    <i class="fas fa-hand-holding-usd"></i>
+                                    <p class="text-muted mb-1">Total a pagar</p>
+                                    <h3 id="totalPagar">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="tablaAmortizacion">
+                                <thead>
+                                    <tr>
+                                        <th>Cuota #</th>
+                                        <th>Fecha venc.</th>
+                                        <th>Capital</th>
+                                        <th>Interés</th>
+                                        <th>Total cuota</th>
+                                        <th>Saldo</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="7" class="text-center">Realice una cotización para ver la tabla de amortización</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="text-end mt-3">
+                            <button class="btn btn-outline-primary me-2" id="exportarPDF">
+                                <i class="fas fa-file-pdf me-1"></i> Exportar a PDF
+                            </button>
+                            <button class="btn btn-primary" id="guardarCotizacion">
+                                <i class="fas fa-save me-1"></i> Guardar cotización
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-bell me-2 text-primary"></i> Alertas y Vencimientos</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-warning me-2">Próximo</span>
+                                        <span>Cuota #3 - Juan Pérez</span>
+                                    </div>
+                                    <small class="text-muted">3 días</small>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-danger me-2">Vencido</span>
+                                        <span>Cuota #2 - María García</span>
+                                    </div>
+                                    <small class="text-muted">5 días</small>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-warning me-2">Próximo</span>
+                                        <span>Cuota #5 - Carlos López</span>
+                                    </div>
+                                    <small class="text-muted">7 días</small>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="fas fa-users me-2 text-primary"></i> Últimos clientes</h5>
+                        <a href="#" class="btn btn-sm btn-outline-primary">Ver todos</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush" id="listaClientes">
+                            <!-- Clientes se cargarán dinámicamente -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-cog me-2 text-primary"></i> Configuración de mora</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="moraConfig">
+                            <div class="mb-3">
+                                <label for="diasGracia" class="form-label">Días de gracia</label>
+                                <input type="number" class="form-control" id="diasGracia" value="5">
+                            </div>
+                            <div class="mb-3">
+                                <label for="porcentajeMora" class="form-label">Porcentaje de mora</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="porcentajeMora" value="2" step="0.1">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="excluirFines" checked>
+                                <label class="form-check-label" for="excluirFines">
+                                    Excluir fines de semana en cálculos
+                                </label>
+                            </div>
+                            <button type="button" class="btn btn-primary w-100" id="guardarConfig">Guardar configuración</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nuevo Cliente Modal -->
+    <div class="modal fade" id="nuevoClienteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar nuevo cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="nuevoClienteForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label">Nombre completo</label>
+                                <input type="text" class="form-control" id="nombre" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="documento" class="form-label">Número de documento</label>
+                                <input type="text" class="form-control" id="documento" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label">Teléfono</label>
+                                <input type="tel" class="form-control" id="telefono">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="direccion" class="form-label">Dirección</label>
+                            <textarea class="form-control" id="direccion" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de crédito</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipoCredito" id="tipoPersonal" value="personal" checked>
+                                    <label class="form-check-label" for="tipoPersonal">Personal</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="tipoCredito" id="tipoAutomotriz" value="automotriz">
+                                    <label class="form-check-label" for="tipoAutomotriz">Automotriz</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="guardarClienteBtn">Guardar cliente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle de Cliente Modal -->
+    <div class="modal fade" id="detalleClienteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalles del Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="client-avatar mx-auto mb-3" id="detalleAvatar">JP</div>
+                                    <h5 id="detalleNombre">Juan Pérez</h5>
+                                    <p class="text-muted mb-1">DNI: <span id="detalleDocumento">12.345.678</span></p>
+                                    <p class="mb-1"><i class="fas fa-phone me-2"></i> <span id="detalleTelefono">+54 11 1234-5678</span></p>
+                                    <p class="mb-1"><i class="fas fa-envelope me-2"></i> <span id="detalleEmail">juan.perez@example.com</span></p>
+                                    <p class="mb-3"><i class="fas fa-map-marker-alt me-2"></i> <span id="detalleDireccion">Av. Siempre Viva 123</span></p>
+                                    <span class="badge bg-success" id="detalleEstado">Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h5>Créditos del Cliente</h5>
+                            <div class="row" id="creditosCliente">
+                                <!-- Créditos se cargarán dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle de Crédito Modal -->
+    <div class="modal fade" id="detalleCreditoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Estado de Cuenta del Crédito</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Información del Crédito</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>ID Crédito:</strong> <span id="creditoId">-</span></p>
+                                    <p><strong>Tipo:</strong> <span id="creditoTipo">-</span></p>
+                                    <p><strong>Monto:</strong> <span id="creditoMonto">-</span></p>
+                                    <p><strong>Plazo:</strong> <span id="creditoPlazo">-</span> meses</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Tasa de interés:</strong> <span id="creditoTasa">-</span>% anual</p>
+                                    <p><strong>Frecuencia:</strong> <span id="creditoFrecuencia">-</span></p>
+                                    <p><strong>Cuota mensual:</strong> <span id="creditoCuota">-</span></p>
+                                    <p><strong>Fecha de inicio:</strong> <span id="creditoFecha">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5>Estado de Cuenta</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="tablaEstadoCuenta">
+                            <thead>
+                                <tr>
+                                    <th>Cuota #</th>
+                                    <th>Fecha venc.</th>
+                                    <th>Capital</th>
+                                    <th>Interés</th>
+                                    <th>Total cuota</th>
+                                    <th>Saldo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Detalles se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-end mt-3">
+                        <button class="btn btn-primary" id="exportarEstadoCuenta">
+                            <i class="fas fa-file-pdf me-1"></i> Exportar Estado de Cuenta
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pago de Cuota -->
+    <div class="modal fade" id="pagoCuotaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Pagar Cuota</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="pagoForm">
+                        <input type="hidden" id="pagoCreditoId">
+                        <input type="hidden" id="pagoCuotaNumero">
+                        <div class="mb-3">
+                            <label for="metodoPago" class="form-label">Método de Pago</label>
+                            <select class="form-select" id="metodoPago" required>
+                                <option value="">Seleccione un método</option>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="transferencia">Transferencia Bancaria</option>
+                                <option value="tarjeta">Tarjeta de Crédito</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="montoPago" class="form-label">Monto a Pagar</label>
+                            <input type="text" class="form-control" id="montoPago" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fechaPago" class="form-label">Fecha de Pago</label>
+                            <input type="date" class="form-control" id="fechaPago" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmarPago">Confirmar Pago</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification alert alert-warning alert-dismissible fade show" role="alert" style="display: none;">
+        <strong><i class="fas fa-exclamation-triangle me-1"></i> Alerta:</strong> Tiene clientes con cuotas vencidas.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" id="toastNotificacion">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-check-circle me-2"></i> Reporte exportado con éxito
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+        // PWA Install Button
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+        const installBanner = document.getElementById('installBanner');
+        const cancelInstall = document.getElementById('cancelInstall');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent Chrome 67 and earlier from automatically showing the prompt
+            e.preventDefault();
+            // Stash the event so it can be triggered later.
+            deferredPrompt = e;
+            // Update UI to notify the user they can add to home screen
+            installBanner.style.display = 'block';
+        });
+
+        installButton.addEventListener('click', (e) => {
+            // Hide our user interface that shows our A2HS button
+            installBanner.style.display = 'none';
+            // Show the prompt
+            deferredPrompt.prompt();
+            // Wait for the user to respond to the prompt
+            deferredPrompt.userChoice
+                .then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the A2HS prompt');
+                    } else {
+                        console.log('User dismissed the A2HS prompt');
+                    }
+                    deferredPrompt = null;
+                });
+        });
+
+        cancelInstall.addEventListener('click', (e) => {
+            installBanner.style.display = 'none';
+        });
+
+        // Funciones para el almacenamiento local
+        function guardarClientes(clientes) {
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+        }
+
+        function cargarClientes() {
+            const clientesGuardados = localStorage.getItem('clientes');
+            if (clientesGuardados) {
+                return JSON.parse(clientesGuardados);
+            }
+            // Si no hay datos guardados, devolver datos iniciales
+            return [
+                {
+                    id: 1,
+                    nombre: "Juan Pérez",
+                    documento: "12.345.678",
+                    telefono: "+54 11 1234-5678",
+                    email: "juan.perez@example.com",
+                    direccion: "Av. Siempre Viva 123",
+                    estado: "Activo"
+                },
+                {
+                    id: 2,
+                    nombre: "María García",
+                    documento: "87.654.321",
+                    telefono: "+54 11 9876-5432",
+                    email: "maria.garcia@example.com",
+                    direccion: "Calle Falsa 456",
+                    estado: "En mora"
+                },
+                {
+                    id: 3,
+                    nombre: "Carlos López",
+                    documento: "45.678.912",
+                    telefono: "+54 11 4567-8912",
+                    email: "carlos.lopez@example.com",
+                    direccion: "Boulevard Principal 789",
+                    estado: "Activo"
+                }
+            ];
+        }
+
+        function guardarCreditos(creditos) {
+            localStorage.setItem('creditos', JSON.stringify(creditos));
+        }
+
+        function cargarCreditos() {
+            const creditosGuardados = localStorage.getItem('creditos');
+            if (creditosGuardados) {
+                return JSON.parse(creditosGuardados);
+            }
+            // Si no hay datos guardados, devolver datos iniciales
+            return [
+                {
+                    id: 1,
+                    clienteId: 1,
+                    tipo: "Personal",
+                    monto: 50000,
+                    plazo: 12,
+                    tasa: 25,
+                    frecuencia: "mensual",
+                    cuota: 4745.25,
+                    interesTotal: 7023.00,
+                    totalPagar: 57023.00,
+                    fecha: "2023-05-15"
+                },
+                {
+                    id: 2,
+                    clienteId: 2,
+                    tipo: "Automotriz",
+                    monto: 150000,
+                    plazo: 24,
+                    tasa: 18,
+                    frecuencia: "mensual",
+                    cuota: 7498.50,
+                    interesTotal: 29964.00,
+                    totalPagar: 179964.00,
+                    fecha: "2023-06-20",
+                    vehiculo: "Toyota Corolla 2020"
+                }
+            ];
+        }
+
+        function guardarCuotas(cuotas) {
+            localStorage.setItem('cuotas', JSON.stringify(cuotas));
+        }
+
+        function cargarCuotas() {
+            const cuotasGuardadas = localStorage.getItem('cuotas');
+            if (cuotasGuardadas) {
+                return JSON.parse(cuotasGuardadas);
+            }
+            // Si no hay datos guardados, devolver datos iniciales
+            return [
+                {
+                    id: 1,
+                    creditoId: 1,
+                    numero: 1,
+                    fechaVencimiento: "2023-06-15",
+                    capital: 3703.58,
+                    interes: 1041.67,
+                    total: 4745.25,
+                    saldo: 46296.42,
+                    estado: "Pagada",
+                    fechaPago: "2023-06-10"
+                },
+                {
+                    id: 2,
+                    creditoId: 1,
+                    numero: 2,
+                    fechaVencimiento: "2023-07-15",
+                    capital: 3781.07,
+                    interes: 964.18,
+                    total: 4745.25,
+                    saldo: 42515.35,
+                    estado: "Pagada",
+                    fechaPago: "2023-07-10"
+                },
+                {
+                    id: 3,
+                    creditoId: 1,
+                    numero: 3,
+                    fechaVencimiento: "2023-08-15",
+                    capital: 3859.18,
+                    interes: 886.07,
+                    total: 4745.25,
+                    saldo: 38656.17,
+                    estado: "Pagada",
+                    fechaPago: "2023-08-10"
+                },
+                {
+                    id: 4,
+                    creditoId: 1,
+                    numero: 4,
+                    fechaVencimiento: "2023-09-15",
+                    capital: 3938.92,
+                    interes: 806.33,
+                    total: 4745.25,
+                    saldo: 34717.25,
+                    estado: "Vencida",
+                    fechaPago: null
+                },
+                {
+                    id: 5,
+                    creditoId: 1,
+                    numero: 5,
+                    fechaVencimiento: "2023-10-15",
+                    capital: 4020.32,
+                    interes: 724.93,
+                    total: 4745.25,
+                    saldo: 30696.93,
+                    estado: "Vencida",
+                    fechaPago: null
+                },
+                {
+                    id: 6,
+                    creditoId: 2,
+                    numero: 1,
+                    fechaVencimiento: "2023-07-20",
+                    capital: 6248.75,
+                    interes: 1249.75,
+                    total: 7498.50,
+                    saldo: 143751.25,
+                    estado: "Pagada",
+                    fechaPago: "2023-07-15"
+                },
+                {
+                    id: 7,
+                    creditoId: 2,
+                    numero: 2,
+                    fechaVencimiento: "2023-08-20",
+                    capital: 6342.48,
+                    interes: 1156.02,
+                    total: 7498.50,
+                    saldo: 137408.77,
+                    estado: "Pagada",
+                    fechaPago: "2023-08-18"
+                },
+                {
+                    id: 8,
+                    creditoId: 2,
+                    numero: 3,
+                    fechaVencimiento: "2023-09-20",
+                    capital: 6437.62,
+                    interes: 1060.88,
+                    total: 7498.50,
+                    saldo: 130971.15,
+                    estado: "Vencida",
+                    fechaPago: null
+                }
+            ];
+        }
+
+        // Cargar datos desde localStorage
+        let clientes = cargarClientes();
+        let creditos = cargarCreditos();
+        let cuotas = cargarCuotas();
+
+        // Simular notificación de cuotas vencidas
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar notificación después de 2 segundos
+            setTimeout(function() {
+                document.querySelector('.notification').style.display = 'block';
+            }, 2000);
+            
+            // Ocultar notificación después de 8 segundos
+            setTimeout(function() {
+                document.querySelector('.notification').style.display = 'none';
+            }, 8000);
+            
+            // Cargar clientes en los selects
+            cargarClientesEnSelects();
+            
+            // Cargar lista de clientes
+            cargarListaClientes();
+            
+            // Calcular cuota para crédito personal
+            document.getElementById('calcularBtn').addEventListener('click', function() {
+                calcularCuota('personal');
+            });
+            
+            // Calcular cuota para crédito automotriz
+            document.getElementById('calcularAutoBtn').addEventListener('click', function() {
+                calcularCuota('automotriz');
+            });
+            
+            // Función para exportar a PDF
+            document.getElementById('exportarPDF').addEventListener('click', function() {
+                exportarPDF();
+            });
+            
+            // Función para guardar cotización
+            document.getElementById('guardarCotizacion').addEventListener('click', function() {
+                guardarCotizacion();
+            });
+            
+            // Guardar configuración de mora
+            document.getElementById('guardarConfig').addEventListener('click', function() {
+                alert('Configuración guardada correctamente.');
+            });
+            
+            // Guardar nuevo cliente
+            document.getElementById('guardarClienteBtn').addEventListener('click', function() {
+                guardarCliente();
+            });
+            
+            // Exportar estado de cuenta
+            document.getElementById('exportarEstadoCuenta').addEventListener('click', function() {
+                exportarEstadoCuentaPDF();
+            });
+            
+            // Confirmar pago de cuota
+            document.getElementById('confirmarPago').addEventListener('click', function() {
+                pagarCuota();
+            });
+        });
+        
+        function cargarClientesEnSelects() {
+            const selects = document.querySelectorAll('#cliente, #clienteAuto');
+            selects.forEach(select => {
+                // Limpiar opciones existentes
+                select.innerHTML = '<option value="">Nuevo cliente</option>';
+                
+                // Agregar clientes
+                clientes.forEach(cliente => {
+                    const option = document.createElement('option');
+                    option.value = cliente.id;
+                    option.textContent = `${cliente.nombre} (DNI: ${cliente.documento})`;
+                    select.appendChild(option);
+                });
+            });
+        }
+        
+        function cargarListaClientes() {
+            const lista = document.getElementById('listaClientes');
+            lista.innerHTML = '';
+            
+            clientes.forEach(cliente => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item client-row';
+                li.setAttribute('data-id', cliente.id);
+                li.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="client-avatar me-3">${getInitials(cliente.nombre)}</div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">${cliente.nombre}</h6>
+                                <small class="text-muted">DNI: ${cliente.documento}</small>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge ${cliente.estado === 'Activo' ? 'bg-success' : 'bg-warning'}">${cliente.estado}</span>
+                            <button class="btn btn-sm btn-outline-primary action-btn view-client" data-id="${cliente.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger action-btn delete-client" data-id="${cliente.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                lista.appendChild(li);
+            });
+            
+            // Agregar eventos a los botones
+            document.querySelectorAll('.view-client').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    mostrarDetalleCliente(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-client').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    eliminarCliente(id);
+                });
+            });
+        }
+        
+        function calcularCuota(tipo) {
+            let monto, plazo, tasa, frecuencia, clienteId;
+            
+            if (tipo === 'personal') {
+                monto = parseFloat(document.getElementById('monto').value);
+                plazo = parseInt(document.getElementById('plazo').value);
+                tasa = parseFloat(document.getElementById('tasa').value) / 100;
+                frecuencia = document.getElementById('frecuencia').value;
+                clienteId = document.getElementById('cliente').value;
+            } else {
+                monto = parseFloat(document.getElementById('montoAuto').value);
+                plazo = parseInt(document.getElementById('plazoAuto').value);
+                tasa = parseFloat(document.getElementById('tasaAuto').value) / 100;
+                frecuencia = document.getElementById('frecuenciaAuto').value;
+                clienteId = document.getElementById('clienteAuto').value;
+            }
+            
+            // Validar datos
+            if (isNaN(monto) || isNaN(plazo) || isNaN(tasa)) {
+                alert('Por favor, complete todos los campos correctamente.');
+                return;
+            }
+            
+            if (!clienteId) {
+                alert('Por favor, seleccione un cliente o cree uno nuevo.');
+                return;
+            }
+            
+            // Ajustar tasa según frecuencia
+            let tasaPeriodo;
+            switch(frecuencia) {
+                case 'mensual':
+                    tasaPeriodo = tasa / 12;
+                    break;
+                case 'quincenal':
+                    tasaPeriodo = tasa / 24;
+                    break;
+                case 'semanal':
+                    tasaPeriodo = tasa / 52;
+                    break;
+            }
+            
+            // Cálculo de cuota según sistema francés
+            let cuota = monto * (tasaPeriodo * Math.pow(1 + tasaPeriodo, plazo)) / (Math.pow(1 + tasaPeriodo, plazo) - 1);
+            let totalPagar = cuota * plazo;
+            let interesTotal = totalPagar - monto;
+            
+            // Mostrar resultados
+            document.getElementById('cuotaMensual').textContent = formatCurrency(cuota);
+            document.getElementById('interesTotal').textContent = formatCurrency(interesTotal);
+            document.getElementById('totalPagar').textContent = formatCurrency(totalPagar);
+            
+            // Generar tabla de amortización
+            generarTablaAmortizacion(monto, plazo, tasaPeriodo, cuota);
+        }
+        
+        function formatCurrency(amount) {
+            const moneda = document.getElementById('moneda').value;
+            let symbol;
+            
+            switch(moneda) {
+                case 'ARS':
+                    symbol = '$';
+                    break;
+                case 'USD':
+                    symbol = 'US$';
+                    break;
+                case 'EUR':
+                    symbol = '€';
+                    break;
+            }
+            
+            return symbol + ' ' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+        
+        function generarTablaAmortizacion(monto, plazo, tasaPeriodo, cuota) {
+            let tabla = document.getElementById('tablaAmortizacion');
+            tabla.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Cuota #</th>
+                        <th>Fecha venc.</th>
+                        <th>Capital</th>
+                        <th>Interés</th>
+                        <th>Total cuota</th>
+                        <th>Saldo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+            
+            let saldo = monto;
+            let fecha = new Date();
+            
+            for (let i = 1; i <= plazo; i++) {
+                let interes = saldo * tasaPeriodo;
+                let capital = cuota - interes;
+                saldo -= capital;
+                
+                // Ajustar fecha de vencimiento
+                fecha.setMonth(fecha.getMonth() + 1);
+                let fechaVencimiento = fecha.toISOString().split('T')[0];
+                
+                // Si es la última cuota, ajustar para que el saldo sea 0
+                if (i === plazo) {
+                    capital += saldo;
+                    cuota += saldo;
+                    saldo = 0;
+                }
+                
+                // Determinar estado de la cuota (simulación)
+                let estado = 'Pendiente';
+                let badgeClass = 'bg-warning';
+                if (i <= 3) {
+                    estado = 'Pagada';
+                    badgeClass = 'bg-success';
+                } else if (i === 4) {
+                    estado = 'Vencida';
+                    badgeClass = 'bg-danger';
+                }
+                
+                let fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${i}</td>
+                    <td>${fechaVencimiento}</td>
+                    <td>${formatCurrency(capital)}</td>
+                    <td>${formatCurrency(interes)}</td>
+                    <td>${formatCurrency(cuota)}</td>
+                    <td>${formatCurrency(saldo)}</td>
+                    <td><span class="badge ${badgeClass}">${estado}</span></td>
+                `;
+                
+                tabla.querySelector('tbody').appendChild(fila);
+            }
+        }
+        
+        function exportarPDF() {
+            // Verificar si hay datos para exportar
+            const tabla = document.getElementById('tablaAmortizacion');
+            if (tabla.querySelector('tbody').children.length <= 1) {
+                alert('No hay datos para exportar. Realice una cotización primero.');
+                return;
+            }
+            
+            // Crear el documento PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Agregar título
+            doc.setFontSize(20);
+            doc.text('Tabla de Amortización', 105, 20, null, null, 'center');
+            
+            // Agregar información del préstamo
+            doc.setFontSize(12);
+            doc.text(`Monto del préstamo: ${document.getElementById('cuotaMensual').textContent}`, 20, 35);
+            doc.text(`Interés total: ${document.getElementById('interesTotal').textContent}`, 20, 45);
+            doc.text(`Total a pagar: ${document.getElementById('totalPagar').textContent}`, 20, 55);
+            
+            // Generar tabla para el PDF
+            const tableData = [];
+            const rows = tabla.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const rowData = [];
+                row.querySelectorAll('td').forEach(cell => {
+                    rowData.push(cell.textContent);
+                });
+                tableData.push(rowData);
+            });
+            
+            // Agregar tabla al PDF
+            doc.autoTable({
+                head: [['Cuota #', 'Fecha venc.', 'Capital', 'Interés', 'Total cuota', 'Saldo', 'Estado']],
+                body: tableData,
+                startY: 65,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [67, 97, 238]
+                }
+            });
+            
+            // Guardar el PDF en el almacenamiento local
+            const nombreArchivo = `tabla_amortizacion_${new Date().toISOString().split('T')[0]}.pdf`;
+            
+            // Intentar guardar usando el sistema de archivos del dispositivo si está disponible
+            if (window.requestFileSystem) {
+                window.requestFileSystem(window.TEMPORARY, 1024 * 1024, function(fs) {
+                    fs.root.getFile(nombreArchivo, {create: true}, function(fileEntry) {
+                        fileEntry.createWriter(function(fileWriter) {
+                            var blob = new Blob([doc.output('blob')], {type: 'application/pdf'});
+                            fileWriter.write(blob);
+                            
+                            // Mostrar notificación de éxito
+                            mostrarNotificacion('Reporte guardado en el dispositivo: ' + nombreArchivo);
+                        });
+                    });
+                });
+            } else {
+                // Si no está disponible el sistema de archivos, descargar como antes
+                doc.save(nombreArchivo);
+                mostrarNotificacion('Reporte descargado: ' + nombreArchivo);
+            }
+        }
+        
+        function guardarCliente() {
+            // Obtener datos del formulario
+            const nombre = document.getElementById('nombre').value;
+            const documento = document.getElementById('documento').value;
+            const telefono = document.getElementById('telefono').value;
+            const email = document.getElementById('email').value;
+            const direccion = document.getElementById('direccion').value;
+            
+            // Validar campos requeridos
+            if (!nombre || !documento) {
+                alert('Por favor complete los campos requeridos (Nombre y Documento)');
+                return;
+            }
+            
+            // Crear nuevo cliente
+            const nuevoCliente = {
+                id: Date.now(),
+                nombre: nombre,
+                documento: documento,
+                telefono: telefono,
+                email: email,
+                direccion: direccion,
+                estado: 'Activo'
+            };
+            
+            // Agregar cliente a la lista
+            clientes.push(nuevoCliente);
+            
+            // Guardar en localStorage
+            guardarClientes(clientes);
+            
+            // Actualizar selects y lista de clientes
+            cargarClientesEnSelects();
+            cargarListaClientes();
+            
+            // Limpiar formulario
+            document.getElementById('nuevoClienteForm').reset();
+            
+            // Cerrar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('nuevoClienteModal'));
+            modal.hide();
+            
+            // Mostrar mensaje de éxito
+            alert('Cliente guardado correctamente');
+        }
+        
+        function eliminarCliente(id) {
+            if (confirm('¿Está seguro que desea eliminar este cliente?')) {
+                // Eliminar cliente del array
+                clientes = clientes.filter(cliente => cliente.id != id);
+                
+                // Eliminar créditos asociados
+                creditos = creditos.filter(credito => credito.clienteId != id);
+                
+                // Eliminar cuotas asociadas
+                cuotas = cuotas.filter(cuota => {
+                    const credito = creditos.find(c => c.id == cuota.creditoId);
+                    return credito && credito.clienteId != id;
+                });
+                
+                // Guardar en localStorage
+                guardarClientes(clientes);
+                guardarCreditos(creditos);
+                guardarCuotas(cuotas);
+                
+                // Actualizar selects y lista de clientes
+                cargarClientesEnSelects();
+                cargarListaClientes();
+                
+                alert('Cliente eliminado correctamente');
+            }
+        }
+        
+        function mostrarDetalleCliente(id) {
+            const cliente = clientes.find(c => c.id == id);
+            if (!cliente) return;
+            
+            // Rellenar datos del cliente
+            document.getElementById('detalleAvatar').textContent = getInitials(cliente.nombre);
+            document.getElementById('detalleNombre').textContent = cliente.nombre;
+            document.getElementById('detalleDocumento').textContent = cliente.documento;
+            document.getElementById('detalleTelefono').textContent = cliente.telefono || 'No especificado';
+            document.getElementById('detalleEmail').textContent = cliente.email || 'No especificado';
+            document.getElementById('detalleDireccion').textContent = cliente.direccion || 'No especificado';
+            document.getElementById('detalleEstado').textContent = cliente.estado;
+            document.getElementById('detalleEstado').className = `badge ${cliente.estado === 'Activo' ? 'bg-success' : 'bg-warning'}`;
+            
+            // Cargar créditos del cliente
+            const creditosCliente = creditos.filter(c => c.clienteId == id);
+            const contenedor = document.getElementById('creditosCliente');
+            contenedor.innerHTML = '';
+            
+            if (creditosCliente.length === 0) {
+                contenedor.innerHTML = '<p class="text-muted">Este cliente no tiene créditos registrados.</p>';
+            } else {
+                creditosCliente.forEach(credito => {
+                    const div = document.createElement('div');
+                    div.className = 'col-md-12 mb-3';
+                    div.innerHTML = `
+                        <div class="card credit-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="mb-1">${credito.tipo} #${credito.id}</h6>
+                                        <p class="mb-1"><strong>Monto:</strong> ${formatCurrency(credito.monto)}</p>
+                                        <p class="mb-1"><strong>Plazo:</strong> ${credito.plazo} meses</p>
+                                        <p class="mb-1"><strong>Tasa:</strong> ${credito.tasa}% anual</p>
+                                        ${credito.vehiculo ? `<p class="mb-1"><strong>Vehículo:</strong> ${credito.vehiculo}</p>` : ''}
+                                    </div>
+                                    <div class="text-end">
+                                        <p class="mb-1"><strong>Cuota mensual:</strong></p>
+                                        <h5 class="text-primary">${formatCurrency(credito.cuota)}</h5>
+                                        <button class="btn btn-sm btn-outline-primary mt-2 ver-estado" data-id="${credito.id}">
+                                            <i class="fas fa-file-invoice me-1"></i> Ver Estado
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    contenedor.appendChild(div);
+                });
+                
+                // Agregar evento a los botones de ver estado
+                document.querySelectorAll('.ver-estado').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const creditoId = this.getAttribute('data-id');
+                        mostrarEstadoCuenta(creditoId);
+                    });
+                });
+            }
+            
+            // Mostrar modal
+            const modal = new bootstrap.Modal(document.getElementById('detalleClienteModal'));
+            modal.show();
+        }
+        
+        function mostrarEstadoCuenta(id) {
+            const credito = creditos.find(c => c.id == id);
+            if (!credito) return;
+            
+            const cliente = clientes.find(c => c.id == credito.clienteId);
+            if (!cliente) return;
+            
+            // Rellenar información del crédito
+            document.getElementById('creditoId').textContent = credito.id;
+            document.getElementById('creditoTipo').textContent = credito.tipo;
+            document.getElementById('creditoMonto').textContent = formatCurrency(credito.monto);
+            document.getElementById('creditoPlazo').textContent = credito.plazo;
+            document.getElementById('creditoTasa').textContent = credito.tasa;
+            document.getElementById('creditoFrecuencia').textContent = credito.frecuencia;
+            document.getElementById('creditoCuota').textContent = formatCurrency(credito.cuota);
+            document.getElementById('creditoFecha').textContent = credito.fecha;
+            
+            // Generar tabla de estado de cuenta
+            const tabla = document.getElementById('tablaEstadoCuenta').querySelector('tbody');
+            tabla.innerHTML = '';
+            
+            // Obtener cuotas del crédito
+            const cuotasCredito = cuotas.filter(c => c.creditoId == id);
+            
+            cuotasCredito.forEach(cuota => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${cuota.numero}</td>
+                    <td>${cuota.fechaVencimiento}</td>
+                    <td>${formatCurrency(cuota.capital)}</td>
+                    <td>${formatCurrency(cuota.interes)}</td>
+                    <td>${formatCurrency(cuota.total)}</td>
+                    <td>${formatCurrency(cuota.saldo)}</td>
+                    <td><span class="badge ${cuota.estado === 'Pagada' ? 'bg-success' : cuota.estado === 'Vencida' ? 'bg-danger' : 'bg-warning'}">${cuota.estado}</span></td>
+                    <td>
+                        ${cuota.estado === 'Vencida' ? 
+                            `<button class="btn btn-sm btn-primary pagar-cuota" data-credito="${credito.id}" data-cuota="${cuota.numero}" data-monto="${cuota.total}">
+                                <i class="fas fa-money-bill-wave"></i> Pagar
+                            </button>` : 
+                            cuota.estado === 'Pagada' ? 
+                                `<span class="text-success">Pagada el ${cuota.fechaPago}</span>` : 
+                                '-'}
+                    </td>
+                `;
+                tabla.appendChild(fila);
+            });
+            
+            // Agregar eventos a los botones de pago
+            document.querySelectorAll('.pagar-cuota').forEach(button => {
+                button.addEventListener('click', function() {
+                    const creditoId = this.getAttribute('data-credito');
+                    const cuotaNumero = this.getAttribute('data-cuota');
+                    const monto = this.getAttribute('data-monto');
+                    
+                    abrirModalPago(creditoId, cuotaNumero, monto);
+                });
+            });
+            
+            // Mostrar modal de estado de cuenta
+            const modal = new bootstrap.Modal(document.getElementById('detalleCreditoModal'));
+            modal.show();
+        }
+        
+        function abrirModalPago(creditoId, cuotaNumero, monto) {
+            // Rellenar formulario de pago
+            document.getElementById('pagoCreditoId').value = creditoId;
+            document.getElementById('pagoCuotaNumero').value = cuotaNumero;
+            document.getElementById('montoPago').value = formatCurrency(parseFloat(monto));
+            
+            // Establecer fecha actual como fecha de pago
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaPago').value = hoy;
+            
+            // Mostrar modal de pago
+            const modal = new bootstrap.Modal(document.getElementById('pagoCuotaModal'));
+            modal.show();
+        }
+        
+        function pagarCuota() {
+            const creditoId = document.getElementById('pagoCreditoId').value;
+            const cuotaNumero = document.getElementById('pagoCuotaNumero').value;
+            const metodoPago = document.getElementById('metodoPago').value;
+            const fechaPago = document.getElementById('fechaPago').value;
+            
+            // Validar formulario
+            if (!metodoPago || !fechaPago) {
+                alert('Por favor complete todos los campos.');
+                return;
+            }
+            
+            // Encontrar la cuota
+            const cuota = cuotas.find(c => 
+                c.creditoId == creditoId && 
+                c.numero == cuotaNumero
+            );
+            
+            if (!cuota) {
+                alert('Cuota no encontrada.');
+                return;
+            }
+            
+            // Actualizar estado de la cuota
+            cuota.estado = 'Pagada';
+            cuota.fechaPago = fechaPago;
+            
+            // Guardar en localStorage
+            guardarCuotas(cuotas);
+            
+            // Cerrar modal de pago
+            const modal = bootstrap.Modal.getInstance(document.getElementById('pagoCuotaModal'));
+            modal.hide();
+            
+            // Mostrar mensaje de éxito
+            alert('Cuota pagada correctamente.');
+            
+            // Actualizar vista del estado de cuenta
+            mostrarEstadoCuenta(creditoId);
+        }
+        
+        function exportarEstadoCuentaPDF() {
+            // Crear el documento PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Agregar título
+            doc.setFontSize(20);
+            doc.text('Estado de Cuenta', 105, 20, null, null, 'center');
+            
+            // Agregar información del cliente
+            const clienteId = document.querySelector('#detalleClienteModal .client-avatar').textContent;
+            const cliente = clientes.find(c => getInitials(c.nombre) === clienteId);
+            if (cliente) {
+                doc.setFontSize(14);
+                doc.text(`Cliente: ${cliente.nombre}`, 20, 35);
+                doc.setFontSize(12);
+                doc.text(`DNI: ${cliente.documento}`, 20, 45);
+                doc.text(`Teléfono: ${cliente.telefono || 'No especificado'}`, 20, 55);
+                doc.text(`Email: ${cliente.email || 'No especificado'}`, 20, 65);
+            }
+            
+            // Agregar información del crédito
+            doc.setFontSize(14);
+            doc.text(`Crédito #${document.getElementById('creditoId').textContent}`, 150, 35);
+            doc.setFontSize(12);
+            doc.text(`Tipo: ${document.getElementById('creditoTipo').textContent}`, 150, 45);
+            doc.text(`Monto: ${document.getElementById('creditoMonto').textContent}`, 150, 55);
+            doc.text(`Plazo: ${document.getElementById('creditoPlazo').textContent} meses`, 150, 65);
+            
+            // Generar tabla para el PDF
+            const tabla = document.getElementById('tablaEstadoCuenta');
+            const tableData = [];
+            const rows = tabla.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const rowData = [];
+                row.querySelectorAll('td').forEach((cell, index) => {
+                    // Excluir la columna de acciones (última columna)
+                    if (index < 7) {
+                        rowData.push(cell.textContent);
+                    }
+                });
+                tableData.push(rowData);
+            });
+            
+            // Agregar tabla al PDF
+            doc.autoTable({
+                head: [['Cuota #', 'Fecha venc.', 'Capital', 'Interés', 'Total cuota', 'Saldo', 'Estado']],
+                body: tableData,
+                startY: 75,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [67, 97, 238]
+                }
+            });
+            
+            // Guardar el PDF en el almacenamiento local
+            const creditoId = document.getElementById('creditoId').textContent;
+            const nombreArchivo = `estado_cuenta_credito_${creditoId}_${new Date().toISOString().split('T')[0]}.pdf`;
+            
+            // Intentar guardar usando el sistema de archivos del dispositivo si está disponible
+            if (window.requestFileSystem) {
+                window.requestFileSystem(window.TEMPORARY, 1024 * 1024, function(fs) {
+                    fs.root.getFile(nombreArchivo, {create: true}, function(fileEntry) {
+                        fileEntry.createWriter(function(fileWriter) {
+                            var blob = new Blob([doc.output('blob')], {type: 'application/pdf'});
+                            fileWriter.write(blob);
+                            
+                            // Mostrar notificación de éxito
+                            mostrarNotificacion('Estado de cuenta guardado en el dispositivo: ' + nombreArchivo);
+                        });
+                    });
+                });
+            } else {
+                // Si no está disponible el sistema de archivos, descargar como antes
+                doc.save(nombreArchivo);
+                mostrarNotificacion('Estado de cuenta descargado: ' + nombreArchivo);
+            }
+        }
+        
+        function guardarCotizacion() {
+            // Verificar si hay datos para guardar
+            const tabla = document.getElementById('tablaAmortizacion');
+            if (tabla.querySelector('tbody').children.length <= 1) {
+                alert('No hay datos para guardar. Realice una cotización primero.');
+                return;
+            }
+            
+            // Obtener datos del formulario activo
+            const activeTab = document.querySelector('.tab-pane.active').id;
+            let clienteId, tipo, monto, plazo, tasa, frecuencia, vehiculo;
+            
+            if (activeTab === 'personal') {
+                clienteId = document.getElementById('cliente').value;
+                tipo = 'Personal';
+                monto = parseFloat(document.getElementById('monto').value);
+                plazo = parseInt(document.getElementById('plazo').value);
+                tasa = parseFloat(document.getElementById('tasa').value);
+                frecuencia = document.getElementById('frecuencia').value;
+            } else {
+                clienteId = document.getElementById('clienteAuto').value;
+                tipo = 'Automotriz';
+                monto = parseFloat(document.getElementById('montoAuto').value);
+                plazo = parseInt(document.getElementById('plazoAuto').value);
+                tasa = parseFloat(document.getElementById('tasaAuto').value);
+                frecuencia = document.getElementById('frecuenciaAuto').value;
+                vehiculo = document.getElementById('vehiculo').value;
+            }
+            
+            // Validar cliente
+            if (!clienteId) {
+                alert('Por favor, seleccione un cliente o cree uno nuevo.');
+                return;
+            }
+            
+            // Crear nuevo crédito
+            const nuevoCredito = {
+                id: Date.now(),
+                clienteId: parseInt(clienteId),
+                tipo: tipo,
+                monto: monto,
+                plazo: plazo,
+                tasa: tasa,
+                frecuencia: frecuencia,
+                cuota: parseFloat(document.getElementById('cuotaMensual').textContent.replace(/[^0-9.]/g, '')),
+                interesTotal: parseFloat(document.getElementById('interesTotal').textContent.replace(/[^0-9.]/g, '')),
+                totalPagar: parseFloat(document.getElementById('totalPagar').textContent.replace(/[^0-9.]/g, '')),
+                fecha: new Date().toISOString().split('T')[0],
+                vehiculo: vehiculo || null
+            };
+            
+            // Agregar crédito a la lista
+            creditos.push(nuevoCredito);
+            
+            // Guardar en localStorage
+            guardarCreditos(creditos);
+            
+            // Generar cuotas para el crédito
+            generarCuotas(nuevoCredito);
+            
+            // Guardar cuotas en localStorage
+            guardarCuotas(cuotas);
+            
+            // Mostrar mensaje de éxito
+            alert('Cotización guardada correctamente como crédito.');
+        }
+        
+        function generarCuotas(credito) {
+            // Ajustar tasa según frecuencia
+            let tasaPeriodo;
+            switch(credito.frecuencia) {
+                case 'mensual':
+                    tasaPeriodo = (credito.tasa / 100) / 12;
+                    break;
+                case 'quincenal':
+                    tasaPeriodo = (credito.tasa / 100) / 24;
+                    break;
+                case 'semanal':
+                    tasaPeriodo = (credito.tasa / 100) / 52;
+                    break;
+            }
+            
+            let saldo = credito.monto;
+            let fecha = new Date(credito.fecha);
+            
+            for (let i = 1; i <= credito.plazo; i++) {
+                let interes = saldo * tasaPeriodo;
+                let capital = credito.cuota - interes;
+                saldo -= capital;
+                
+                // Ajustar fecha de vencimiento
+                fecha.setMonth(fecha.getMonth() + 1);
+                let fechaVencimiento = fecha.toISOString().split('T')[0];
+                
+                // Si es la última cuota, ajustar para que el saldo sea 0
+                if (i === credito.plazo) {
+                    capital += saldo;
+                    credito.cuota += saldo;
+                    saldo = 0;
+                }
+                
+                // Determinar estado de la cuota (simulación)
+                let estado = 'Pendiente';
+                let fechaPago = null;
+                if (i <= 2) {
+                    estado = 'Pagada';
+                    fechaPago = new Date(fecha);
+                    fechaPago.setDate(fechaPago.getDate() - 5);
+                    fechaPago = fechaPago.toISOString().split('T')[0];
+                } else if (i <= 3) {
+                    estado = 'Vencida';
+                }
+                
+                // Crear cuota
+                const nuevaCuota = {
+                    id: Date.now() + i,
+                    creditoId: credito.id,
+                    numero: i,
+                    fechaVencimiento: fechaVencimiento,
+                    capital: capital,
+                    interes: interes,
+                    total: credito.cuota,
+                    saldo: saldo,
+                    estado: estado,
+                    fechaPago: fechaPago
+                };
+                
+                // Agregar cuota a la lista
+                cuotas.push(nuevaCuota);
+            }
+        }
+        
+        function getInitials(name) {
+            const names = name.split(' ');
+            let initials = names[0].substring(0, 1).toUpperCase();
+            
+            if (names.length > 1) {
+                initials += names[names.length - 1].substring(0, 1).toUpperCase();
+            }
+            
+            return initials;
+        }
+        
+        function mostrarNotificacion(mensaje) {
+            const toast = document.getElementById('toastNotificacion');
+            toast.querySelector('.toast-body').innerHTML = `<i class="fas fa-check-circle me-2"></i> ${mensaje}`;
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+        }
+    </script>
+</body>
+</html>
